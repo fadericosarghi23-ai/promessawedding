@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Contact from '../components/Contact.astro';
+import Map from '../components/Map.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import cover from '../assets/portfolio/14.jpg';
+
+const contactPage = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contatti — Promessa Wedding Planner',
+  url: `${site.domain}/contatti`,
+  mainEntity: { '@id': `${site.domain}/#business` },
+};
+---
+
+<Base
+  title="Contatti — Raccontami il tuo matrimonio | Promessa Wedding Planner"
+  description={`Scrivi a Promessa Wedding Planner: ${site.email} · ${site.phoneDisplay} · ${site.address.street}, ${site.address.city}. Raccontaci la vostra storia.`}
+  path="/contatti"
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(contactPage)} is:inline />
+
+  <Nav />
+
+  <main id="main">
+    <PageHero
+      eyebrow="Contatti"
+      title="Raccontami"
+      kicker="Ascoltiamo ogni storia per trasformarla in sogno."
+      image={cover}
+      imageAlt="Sposi abbracciati mentre un sassofonista suona alle loro spalle, sul ponte illuminato dal sole"
+    />
+
+    <Breadcrumb label="Contatti" path="/contatti" />
+
+    <Contact />
+
+    <Map />
+  </main>
+
+  <Footer />
+</Base>
+

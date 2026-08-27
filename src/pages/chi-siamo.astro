@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Bridge from '../components/Bridge.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import portrait from '../assets/portfolio/5.jpg';
+import cover from '../assets/portfolio/4.jpg';
+---
+
+<Base
+  title="Chi siamo — Marina, wedding planner a Pescara | Promessa"
+  description="Marina è la titolare e supervisore di Promessa for your wedding: un'agenzia che lavora in esclusiva sul tuo matrimonio, a Pescara e in Abruzzo."
+  path="/chi-siamo"
+>
+  <Nav />
+
+  <main id="main">
+    <PageHero
+      eyebrow="La tua wedding planner"
+      title="Chi siamo"
+      kicker="Un'agenzia che lavora in esclusiva per il tuo matrimonio."
+      image={cover}
+      imageAlt="Centrotavola di fiori rosa e lilla fra i calici, in una sala allestita per il ricevimento"
+    />
+
+    <Breadcrumb label="Chi siamo" path="/chi-siamo" />
+
+    <section class="py-16 md:py-24">
+      <div class="shell grid gap-12 lg:grid-cols-[1fr_0.8fr] lg:gap-20">
+        <div class="max-w-2xl">
+          <!-- TESTO REALE INTEGRALE della sezione "Chi siamo" del sito attuale -->
+          <div class="space-y-6 text-ink/85">
+            <p class="text-lg">
+              Pianificare un matrimonio richiede molta energia, tempo e conoscenza: tanti sono i
+              giri da fare e tante location da vedere; il catering, la scelta dell&rsquo;abito da
+              sposa, la musica, il fotografo, gli allestimenti e gli addobbi floreali.
+            </p>
+            <p class="reveal">
+              Prima che tutto questo diventi uno stress ingestibile scegliere un&rsquo;agenzia di
+              wedding Planner che lavorerà in esclusiva per il tuo matrimonio è la soluzione
+              migliore.
+            </p>
+            <p class="reveal">
+              Marina è la titolare e supervisore di Promessa for your wedding, una figura
+              professionale fondamentale per organizzare e pianificare un matrimonio di successo.
+            </p>
+            <p class="reveal">
+              Marina è un&rsquo;esperta comunicatrice e stratega, i suoi matrimoni sono dei
+              capolavori confezionati su misura, frutto dell&rsquo;amore per il suo lavoro,
+              l&rsquo;attenzione nei piccoli dettagli e alla grande capacità di ascolto della
+              coppia.
+            </p>
+            <p class="reveal h-display text-2xl text-brand-deep">
+              Il risultato di ogni matrimonio, è incredibilmente perfetto.
+            </p>
+          </div>
+
+          <div class="reveal mt-10 flex flex-wrap gap-3">
+            <a href="/per-te" class="btn-pill btn-accent">Cosa facciamo per te</a>
+            <a href="/portfolio" class="btn-pill btn-ghost">Guarda i matrimoni</a>
+          </div>
+        </div>
+
+        <aside class="lg:pt-2">
+          <figure class="reveal">
+            <div class="overflow-hidden rounded-md">
+              <Image
+                src={portrait}
+                alt="Marina, titolare di Promessa, sistema una struttura sospesa di verde sopra la tavola del ricevimento"
+                widths={[480, 720, 1024]}
+                sizes="(min-width: 1024px) 36vw, 92vw"
+                class="w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <figcaption class="caption-it mt-3">
+              Marina al lavoro, prima del ricevimento.
+            </figcaption>
+          </figure>
+
+          <dl class="reveal mt-10 space-y-4 border-t hairline pt-8 text-sm">
+            <div>
+              <dt class="eyebrow">Titolare</dt>
+              <dd class="mt-1">{site.ownerFull}</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Brand</dt>
+              <dd class="mt-1">{site.brandLong}</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Dove lavoriamo</dt>
+              <dd class="mt-1">Pescara e Abruzzo</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    {
+      /*
+        TODO CLIENTE — testimonial delle coppie: assenti sul sito attuale.
+        Vanno raccolti dal cliente (nome coppia + citazione + consenso alla
+        pubblicazione) prima di inserire una sezione dedicata qui.
+      */
+    }
+
+    <Bridge />
+  </main>
+
+  <Footer />
+</Base>

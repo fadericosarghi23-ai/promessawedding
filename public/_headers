@@ -1,0 +1,13 @@
+# Gli stessi header di netlify.toml, in forma di file.
+# Serve perché netlify.toml vale solo per i deploy da repository:
+# con il drag & drop della cartella dist/ conta questo file.
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

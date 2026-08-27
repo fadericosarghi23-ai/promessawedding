@@ -1,0 +1,121 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  /** true nella versione compatta in fondo alla landing */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const query = `${site.address.street}, ${site.address.postalCode} ${site.address.city} ${site.address.province}`;
+const embed = `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
+---
+
+<section class:list={['bg-surface', compact ? 'py-16 md:py-20' : 'pb-20 md:pb-28']}>
+  <div class="shell">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow reveal">Dove siamo</p>
+        <h2
+          class:list={[
+            'h2-section reveal mt-3',
+            compact && '!text-[clamp(1.5rem,3.2vw,2rem)]',
+          ]}
+        >
+          {site.address.city}
+        </h2>
+        <p class="caption-it reveal mt-2">
+          {site.address.street}, {site.address.postalCode}
+          {site.address.city} ({site.address.province})
+        </p>
+      </div>
+
+      <a
+        href={site.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-pill btn-ghost reveal !py-3 !text-[0.72rem]"
+      >
+        Apri in Google Maps
+      </a>
+    </div>
+
+    <!-- La mappa è caricata solo su richiesta: prima del click nessun dato
+         (nemmeno l'IP) raggiunge Google, e le Core Web Vitals restano pulite. -->
+    <div
+      class="reveal map-frame mt-8 overflow-hidden rounded-md border border-brand/25 bg-white"
+      data-map
+      data-src={embed}
+    >
+      <div
+        class:list={[
+          'grid place-items-center px-6 py-14 text-center',
+          compact ? 'min-h-[300px]' : 'min-h-[360px] md:min-h-[440px]',
+        ]}
+        data-map-placeholder
+      >
+        <div>
+          <span
+            class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand/10 text-brand-deep"
+            aria-hidden="true"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path
+                d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11Z"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <circle cx="12" cy="10" r="2.6"></circle>
+            </svg>
+          </span>
+          <p class="mx-auto mt-5 max-w-sm text-sm text-ink/70">
+            La mappa è fornita da Google Maps. Caricandola accetti che Google riceva il tuo
+            indirizzo IP.
+          </p>
+          <button type="button" class="btn-pill btn-accent mt-6" data-map-load>
+            Carica la mappa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Mappa riportata nella palette del sito: il grigio-blu di Google diventa
+     il caldo #CE9358 del brand. Solo un filtro CSS, nessuna API key. */
+  .map-frame :global(iframe) {
+    display: block;
+    width: 100%;
+    border: 0;
+    filter: grayscale(1) sepia(0.42) saturate(1.45) hue-rotate(-8deg) brightness(1.03)
+      contrast(0.94);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .map-frame :global(iframe) {
+      transition: filter var(--dur-mid) ease;
+    }
+  }
+  /* all'hover la mappa torna leggibile al 100% per non ostacolare la lettura */
+  .map-frame:hover :global(iframe),
+  .map-frame:focus-within :global(iframe) {
+    filter: grayscale(0.15) sepia(0.1) saturate(1.05);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
+    box.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const placeholder = box.querySelector<HTMLElement>('[data-map-placeholder]');
+      const height = placeholder?.offsetHeight ?? 360;
+
+      const frame = document.createElement('iframe');
+      frame.src = box.dataset.src!;
+      frame.title = 'Mappa della sede di Promessa Wedding Planner, Via Lazio 12, Pescara';
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'no-referrer-when-downgrade';
+      frame.style.height = `${height}px`;
+
+      box.replaceChildren(frame);
+    });
+  });
+</script>

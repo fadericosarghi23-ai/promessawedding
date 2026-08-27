@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import hero from '../assets/hero.jpg';
+---
+
+<section id="page-top" class="relative isolate flex min-h-[100svh] items-end overflow-hidden">
+  <!-- bg-masthead.jpg ORIGINALE del sito, ricompressa e servita in WebP responsive -->
+  <Image
+    src={hero}
+    alt="Sposi abbracciati nella sala di una villa storica, tra specchiere dorate e candelabri"
+    widths={[640, 1024, 1600, 2560]}
+    sizes="100vw"
+    class="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+    loading="eager"
+    fetchpriority="high"
+    decoding="sync"
+  />
+  <!-- doppio velo: verticale per la leggibilità del titolo, laterale per l'eyebrow -->
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/20 to-black/75"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-r from-black/55 via-black/10 to-transparent"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="shell w-full pt-32 pb-16 md:pb-24">
+    <div class="max-w-3xl">
+      <!-- [PROPOSTO] eyebrow — da far validare al cliente -->
+      <p class="eyebrow reveal !text-brand-soft">Wedding planner · Pescara &amp; Abruzzo</p>
+
+      <h1 class="h1-hero reveal mt-4 text-white">Per il tuo grande giorno</h1>
+
+      <p
+        class="reveal mt-5 max-w-xl text-lg text-white/90 italic md:text-xl"
+        style="font-family: var(--font-body)"
+      >
+        Lasciati attraversare dalle emozioni, sarà speciale
+      </p>
+
+      <!-- [PROPOSTO] le due CTA non sono sul sito attuale -->
+      <div class="reveal mt-9 flex flex-wrap items-center gap-3">
+        <a href="/contatti" class="btn-pill btn-accent">Raccontaci il tuo matrimonio</a>
+        <a href="/per-te" class="btn-pill btn-ghost text-white">Scopri i servizi</a>
+      </div>
+    </div>
+  </div>
+
+  <a
+    href="#chi-siamo-preview"
+    class="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-white/70 transition-colors duration-200 hover:text-white md:block"
+    aria-label="Scorri alla sezione Chi siamo"
+  >
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M12 4v15m0 0 6-6m-6 6-6-6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </a>
+</section>

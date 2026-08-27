@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  /** kicker breve sotto il titolo */
+  kicker?: string;
+  image: ImageMetadata;
+  /** alt della foto di testata */
+  imageAlt: string;
+}
+
+const { eyebrow, title, kicker, image, imageAlt } = Astro.props;
+---
+
+<section class="relative isolate flex min-h-[62svh] items-end overflow-hidden md:min-h-[70svh]">
+  <Image
+    src={image}
+    alt={imageAlt}
+    widths={[640, 1024, 1600, 2000]}
+    sizes="100vw"
+    class="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-b from-black/50 via-black/25 to-black/75"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-r from-black/55 via-black/10 to-transparent"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="shell w-full pt-32 pb-14 md:pb-20">
+    <p class="eyebrow reveal !text-brand-soft">{eyebrow}</p>
+    <h1 class="h1-hero reveal mt-4 max-w-3xl text-white">{title}</h1>
+    {
+      kicker && (
+        <p
+          class="reveal mt-5 max-w-xl text-lg text-white/90 italic"
+          style="font-family: var(--font-body)"
+        >
+          {kicker}
+        </p>
+      )
+    }
+  </div>
+</section>

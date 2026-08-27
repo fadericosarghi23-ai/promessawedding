@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+---
+
+<Base
+  title="Privacy policy — Promessa Wedding Planner"
+  description="Informativa sul trattamento dei dati personali raccolti tramite il sito di Promessa Wedding Planner."
+  path="/privacy"
+  noindex
+>
+  <Nav overlay={false} />
+
+  <main id="main" class="bg-surface">
+    <div class="shell max-w-3xl pt-36 pb-24 md:pt-44">
+      <p class="eyebrow">Informativa</p>
+      <h1 class="h2-section mt-4">Privacy policy</h1>
+
+      <div
+        class="mt-6 rounded-md border-l-4 border-brand bg-white p-5 text-sm"
+        role="note"
+      >
+        <p class="font-ui font-bold tracking-wide uppercase text-brand-deep">
+          TODO — bozza da validare
+        </p>
+        <p class="mt-2 text-ink/80">
+          Questo testo è una <strong>traccia tecnica</strong> che descrive solo ciò che il sito fa
+          davvero. Non è un documento legale approvato: va rivisto dal cliente e dal suo
+          consulente privacy prima della pubblicazione, e integrato con base giuridica, tempi di
+          conservazione e responsabili del trattamento. Il cliente ha già una CMP iubenda attiva
+          sul dominio attuale (siteId 2878784, cookiePolicyId 57201086): valutare se ripristinarla
+          insieme alla cookie policy generata da iubenda.
+        </p>
+      </div>
+
+      <div class="mt-10 space-y-8 text-ink/85">
+        <section>
+          <h2 class="h-card">Titolare del trattamento</h2>
+          <p class="mt-3">
+            {site.name} ({site.brandLong}) — {site.address.street}, {site.address.postalCode}
+            {site.address.city} ({site.address.province}). P.IVA {site.vat}.<br />
+            Email: <a href={`mailto:${site.email}`} class="text-brand-deep underline underline-offset-4"
+              >{site.email}</a
+            > · Telefono: <a
+              href={`tel:${site.phoneE164}`}
+              class="text-brand-deep underline underline-offset-4">{site.phoneDisplay}</a
+            >
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h-card">Dati raccolti dal modulo di contatto</h2>
+          <p class="mt-3">
+            Il modulo &laquo;Raccontami&raquo; raccoglie <strong>nome e cognome, email, telefono</strong>
+            e il <strong>testo del messaggio</strong>. Servono solo a rispondere alla richiesta e a
+            ricontattare l&rsquo;interessato. Il conferimento è facoltativo, ma senza questi dati non
+            è possibile dare seguito alla richiesta.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h-card">Cookie e misurazione</h2>
+          <p class="mt-3">
+            Il sito non installa cookie di profilazione prima del consenso. Il banner adotta
+            <strong>Google Consent Mode v2</strong> con tutte le categorie impostate su
+            <em>denied</em> per impostazione predefinita: gli strumenti di misurazione (Google
+            Analytics 4 ed eventuale Meta Pixel) vengono caricati soltanto dopo un consenso
+            esplicito. La scelta è memorizzata nel browser dell&rsquo;utente (localStorage, chiave
+            <code>promessa-consent</code>) e può essere revocata cancellando i dati del sito.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="h-card">Diritti dell&rsquo;interessato</h2>
+          <p class="mt-3">
+            È possibile chiedere in qualsiasi momento accesso, rettifica, cancellazione, limitazione
+            e portabilità dei propri dati, oltre a opporsi al trattamento, scrivendo a
+            <a href={`mailto:${site.email}`} class="text-brand-deep underline underline-offset-4"
+              >{site.email}</a
+            >. È inoltre possibile proporre reclamo al Garante per la protezione dei dati personali.
+          </p>
+        </section>
+      </div>
+
+      <a href="/" class="btn-pill btn-accent mt-12">Torna alla home</a>
+    </div>
+  </main>
+
+  <Footer />
+</Base>

@@ -1,0 +1,187 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import { services } from '../data/services';
+import CookieBanner from '../components/CookieBanner.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** path relativo, es. "/" o "/privacy" */
+  path: string;
+  /** true solo sulla home: aggiunge il JSON-LD LocalBusiness + Service */
+  richData?: boolean;
+  noindex?: boolean;
+}
+
+const { title, description, path, richData = false, noindex = false } = Astro.props;
+
+// slash finale, così il canonical combacia con gli URL della sitemap
+// il dominio segue Astro.site, così su un deploy di anteprima resta coerente
+const base = Astro.site?.href ?? site.domain;
+const canonical = new URL(path.endsWith('/') ? path : `${path}/`, base).href;
+const ogImage = new URL('/og-image.jpg', base).href;
+
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${site.domain}/#business`,
+  name: site.name,
+  alternateName: site.brandLong,
+  url: site.domain,
+  image: ogImage,
+  logo: new URL('/logo.png', site.domain).href,
+  email: site.email,
+  telephone: site.phoneE164,
+  vatID: site.vat,
+  priceRange: '$$',
+  founder: { '@type': 'Person', name: site.ownerFull },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressRegion: site.address.province,
+    addressCountry: site.address.country,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: site.address.lat,
+    longitude: site.address.lng,
+  },
+  hasMap: site.mapsUrl,
+  areaServed: [
+    { '@type': 'City', name: 'Pescara' },
+    { '@type': 'AdministrativeArea', name: 'Abruzzo' },
+  ],
+  sameAs: [site.social.instagram, site.social.facebook, site.social.linkedin],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Per te',
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.title },
+    })),
+  },
+};
+
+const serviceGraph = services.map((s) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.schemaType,
+  serviceType: s.schemaType,
+  provider: { '@id': `${site.domain}/#business` },
+  areaServed: [
+    { '@type': 'City', name: 'Pescara' },
+    { '@type': 'AdministrativeArea', name: 'Abruzzo' },
+  ],
+}));
+---
+
+<!doctype html>
+<html lang="it" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- theme-color = accento REALE estratto dal sito (#CE9358) -->
+    <meta name="theme-color" content="#ce9358" />
+    <meta name="author" content={site.ownerFull} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Promessa Wedding Planner — sposi in una villa storica" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link
+      rel="preload"
+      href="/fonts/arvo-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/merriweather-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <slot name="head" />
+
+    <!--
+      CONSENT MODE v2 — default DENIED su tutto.
+      GA4 e Meta Pixel si caricano solo dopo consenso esplicito (CookieBanner).
+      TODO CLIENTE: sostituire {{GA4_MEASUREMENT_ID}} / {{META_PIXEL_ID}}.
+      NOTA: il cliente ha già una CMP iubenda attiva sul sito corrente
+      (siteId 2878784, cookiePolicyId 57201086): valutare se ripristinarla
+      al posto di questo banner leggero.
+    -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+        wait_for_update: 500,
+      });
+    </script>
+
+    {
+      richData && (
+        <>
+          <script
+            type="application/ld+json"
+            set:html={JSON.stringify(localBusiness)}
+          />
+          <script
+            type="application/ld+json"
+            set:html={JSON.stringify(serviceGraph)}
+          />
+        </>
+      )
+    }
+  </head>
+
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
+      >Vai al contenuto</a
+    >
+    <slot />
+    <CookieBanner />
+
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
+  </body>
+</html>

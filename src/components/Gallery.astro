@@ -1,0 +1,213 @@
+---
+import { Image } from 'astro:assets';
+import { gallery } from '../data/gallery';
+
+interface Props {
+  /** quante tile mostrare; senza limite le mostra tutte (pagina /portfolio) */
+  limit?: number;
+  /** true sulla landing: intestazione + link alla pagina completa */
+  preview?: boolean;
+}
+const { limit, preview = false } = Astro.props;
+
+const shots = limit ? gallery.slice(0, limit) : gallery;
+---
+
+<section id="portfolio" class="bg-surface py-20 md:py-28">
+  <div class="shell">
+    <div class="max-w-2xl">
+      <p class="eyebrow reveal">Portfolio</p>
+      {
+        preview ? (
+          /* [PROPOSTO] H2 */
+          <h2 class="h2-section reveal mt-4">I nostri matrimoni</h2>
+        ) : (
+          <p class="caption-it reveal mt-4">
+            {gallery.length} scatti dai matrimoni seguiti da Promessa.
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <!-- Griglia fitta full-bleed, come il portfolio reale (max-width 1920).
+       Niente data-stagger: con molte tile la cascata lascerebbe buchi vuoti,
+       ogni tile ha il suo trigger e compare quando entra davvero in viewport. -->
+  <ul class="mt-12 grid grid-cols-2 gap-1 md:grid-cols-3 lg:grid-cols-4">
+    {
+      shots.map((shot, i) => (
+        <li class="reveal">
+          <button
+            type="button"
+            class="group relative block w-full overflow-hidden bg-ink/5"
+            data-lightbox={i}
+            aria-label={`Ingrandisci: ${shot.caption}`}
+          >
+            <Image
+              src={shot.src}
+              alt={shot.alt}
+              widths={[320, 480, 720]}
+              sizes="(min-width: 1024px) 25vw, (min-width: 900px) 33vw, 50vw"
+              class="aspect-[4/3] w-full object-cover transition-transform duration-[250ms] ease-out group-hover:scale-[1.03]"
+              loading={i < 4 ? 'eager' : 'lazy'}
+            />
+            <span class="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/10 to-transparent p-3 opacity-0 transition-opacity duration-[250ms] group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span class="caption-it text-left !text-white/90">{shot.caption}</span>
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    preview && (
+      <div class="shell reveal mt-12">
+        <a href="/portfolio" class="btn-pill btn-accent">
+          Vedi tutti i {gallery.length} scatti
+        </a>
+      </div>
+    )
+  }
+</section>
+
+<!-- Lightbox -->
+<dialog
+  id="lightbox"
+  class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/90"
+  aria-label="Galleria a schermo intero"
+>
+  <div class="flex h-full w-full flex-col bg-black/92">
+    <div class="flex items-center justify-between p-4 text-white">
+      <p class="font-ui text-xs tracking-[0.14em] uppercase" data-lb-counter></p>
+      <button
+        type="button"
+        class="grid h-11 w-11 place-items-center rounded-full border border-white/30 transition-colors hover:bg-white/10"
+        aria-label="Chiudi la galleria"
+        data-lb-close
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="relative flex min-h-0 flex-1 items-center justify-center px-3">
+      <button
+        type="button"
+        class="absolute left-2 z-10 grid h-12 w-12 place-items-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/10 md:left-6"
+        aria-label="Foto precedente"
+        data-lb-prev
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.8"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+
+      <img data-lb-img alt="" class="max-h-full max-w-full object-contain" />
+
+      <button
+        type="button"
+        class="absolute right-2 z-10 grid h-12 w-12 place-items-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/10 md:right-6"
+        aria-label="Foto successiva"
+        data-lb-next
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.8"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+
+    <p class="caption-it p-4 text-center !text-white/80" data-lb-caption></p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
+  const img = document.querySelector<HTMLImageElement>('[data-lb-img]');
+  const caption = document.querySelector<HTMLElement>('[data-lb-caption]');
+  const counter = document.querySelector<HTMLElement>('[data-lb-counter]');
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('[data-lightbox]')];
+
+  if (dialog && img && caption && counter && triggers.length) {
+    // sorgenti prese dalle <img> già ottimizzate da Astro: nessun asset in più
+    const items = triggers.map((t) => {
+      const el = t.querySelector('img')!;
+      return {
+        src: el.currentSrc || el.src,
+        srcset: el.srcset,
+        alt: el.alt,
+        caption: t.querySelector('span span')?.textContent?.trim() ?? '',
+      };
+    });
+
+    let index = 0;
+    let lastFocus: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      index = (i + items.length) % items.length;
+      const item = items[index]!;
+      img.src = item.src;
+      img.srcset = item.srcset;
+      img.sizes = '100vw';
+      img.alt = item.alt;
+      caption.textContent = item.caption;
+      counter.textContent = `${index + 1} / ${items.length}`;
+    };
+
+    const open = (i: number) => {
+      lastFocus = document.activeElement as HTMLElement;
+      show(i);
+      dialog.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    };
+
+    const close = () => {
+      dialog.close();
+      document.documentElement.style.overflow = '';
+      lastFocus?.focus();
+    };
+
+    triggers.forEach((t, i) => t.addEventListener('click', () => open(i)));
+    document.querySelector('[data-lb-close]')?.addEventListener('click', close);
+    document.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(index - 1));
+    document.querySelector('[data-lb-next]')?.addEventListener('click', () => show(index + 1));
+
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+    });
+
+    // click sul fondo = chiudi
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(index + 1);
+      if (e.key === 'ArrowLeft') show(index - 1);
+    });
+  }
+</script>

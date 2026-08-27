@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import bg from '../assets/portfolio/12.jpg';
+---
+
+<!-- Raccordo emozionale — testo REALE del sito -->
+<section class="relative isolate overflow-hidden">
+  <Image
+    src={bg}
+    alt=""
+    widths={[900, 1440, 2000]}
+    sizes="100vw"
+    class="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+    loading="lazy"
+    aria-hidden="true"
+  />
+  <div class="absolute inset-0 -z-10 bg-black/55" aria-hidden="true"></div>
+
+  <div class="shell py-24 text-center md:py-32">
+    <h2 class="h2-section reveal mx-auto max-w-3xl text-white">
+      Ascoltiamo ogni storia<br class="hidden sm:inline" /> per trasformarla in sogno
+    </h2>
+    <div class="reveal mt-8">
+      <a href="/contatti" class="btn-pill btn-accent">Raccontaci il tuo matrimonio</a>
+    </div>
+  </div>
+</section>

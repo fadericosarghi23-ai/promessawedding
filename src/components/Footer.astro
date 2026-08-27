@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/LOGO.png';
+import pin from '../assets/ICONE-SOPRA.png';
+import { site, nav } from '../data/site';
+import Social from './Social.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-footer text-white/85">
+  <div class="shell grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-4 lg:py-20">
+    <div>
+      <!-- LOGO.png ORIGINALE (bianco: nasce per fondo scuro come questo) -->
+      <Image
+        src={logo}
+        alt={site.name}
+        widths={[178, 356]}
+        sizes="150px"
+        class="h-10 w-auto"
+        loading="lazy"
+      />
+      <p class="caption-it !text-white/55 mt-5 max-w-xs">{site.brandLong}</p>
+      <Social class="mt-6 text-white/70" />
+    </div>
+
+    <div>
+      <p class="eyebrow !text-brand-soft">Contatti</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li>
+          <a href={`mailto:${site.email}`} class="underline-offset-4 hover:underline"
+            >{site.email}</a
+          >
+        </li>
+        <li>
+          <a
+            href={`tel:${site.phoneE164}`}
+            class="underline-offset-4 hover:underline"
+            data-track="tel">{site.phoneDisplay}</a
+          >
+        </li>
+        <li class="text-white/55">P.IVA {site.vat}</li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow !text-brand-soft">Naviga</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} class="underline-offset-4 hover:underline">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="/privacy" class="underline-offset-4 hover:underline">Privacy policy</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow !text-brand-soft">Dove siamo</p>
+      <a
+        href={site.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-4 flex items-start gap-3 text-sm underline-offset-4 hover:underline"
+      >
+        <!-- ICONE-SOPRA.png ORIGINALE (pin mappa del sito) -->
+        <Image
+          src={pin}
+          alt=""
+          widths={[153, 306]}
+          sizes="34px"
+          class="mt-0.5 h-6 w-auto shrink-0 transition-transform duration-200 hover:scale-105"
+          loading="lazy"
+          aria-hidden="true"
+        />
+        <span>
+          {site.address.street}<br />
+          {site.address.postalCode}
+          {site.address.city} ({site.address.province})
+        </span>
+      </a>
+
+      <a
+        href={`tel:${site.phoneE164}`}
+        class="btn-pill btn-accent mt-7 w-full"
+        data-track="tel">Chiamami!</a
+      >
+      {
+        /*
+          TODO CLIENTE — WhatsApp disattivato: non è confermato che
+          +39 351 1849489 sia anche un numero WhatsApp. Per attivarlo
+          basta portare `whatsappEnabled` a true in src/data/site.ts.
+        */
+      }
+      {
+        site.whatsappEnabled && (
+          <a
+            href={`https://wa.me/${site.phoneE164.replace('+', '')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-pill btn-ghost mt-3 w-full"
+          >
+            Scrivici su WhatsApp
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div
+      class="shell flex flex-col gap-2 py-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} {site.name} — P.IVA {site.vat}</p>
+      <p>{site.address.street}, {site.address.postalCode} {site.address.city} ({site.address.province})</p>
+    </div>
+  </div>
+</footer>

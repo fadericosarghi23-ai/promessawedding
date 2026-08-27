@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import AboutPreview from '../components/AboutPreview.astro';
+import Services from '../components/Services.astro';
+import Gallery from '../components/Gallery.astro';
+import Bridge from '../components/Bridge.astro';
+import ContactPreview from '../components/ContactPreview.astro';
+import Map from '../components/Map.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base
+  title="Promessa Wedding Planner — Organizzazione matrimoni a Pescara e in Abruzzo"
+  description="Promessa for your wedding: Marina organizza matrimoni ed eventi in esclusiva a Pescara e in Abruzzo. Location, allestimenti e servizi fotografici, curati nel dettaglio."
+  path="/"
+  richData
+>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <AboutPreview />
+    <Services preview />
+    {/* 2 righe di anteprima (8 scatti): la galleria completa vive su /portfolio */}
+    <Gallery preview limit={8} />
+    <Bridge />
+    <ContactPreview />
+    {/* mappa in fondo alla landing, tinta nella palette del sito */}
+    <Map compact />
+  </main>
+  <Footer />
+</Base>

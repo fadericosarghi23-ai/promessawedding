@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Bridge from '../components/Bridge.astro';
+import Footer from '../components/Footer.astro';
+import { services } from '../data/services';
+import { gallery } from '../data/gallery';
+import cover from '../assets/portfolio/3.jpg';
+
+/**
+ * Una foto reale della galleria per ogni verticale, scelta perché mostra
+ * davvero quel servizio (id = numero del file originale sul sito).
+ */
+const shotFor = [1, 8, 3, 16];
+const pick = (id: number) => gallery.find((g) => g.id === id)!;
+---
+
+<Base
+  title="Per te — Matrimoni, eventi, location e servizi fotografici | Promessa"
+  description="I quattro servizi di Promessa Wedding Planner: organizzazione matrimonio, organizzazione eventi, ricerca location e servizi fotografici, a Pescara e in Abruzzo."
+  path="/per-te"
+>
+  <Nav />
+
+  <main id="main">
+    <PageHero
+      eyebrow="Per te"
+      title="Cosa facciamo per il tuo giorno"
+      kicker="Quattro modi di toglierti lo stress organizzativo."
+      image={cover}
+      imageAlt="Altare sul pontile con drappo fucsia e sedie bianche rivolte verso il mare"
+    />
+
+    <Breadcrumb label="Per te" path="/per-te" />
+
+    <!-- I 4 verticali REALI, uno per blocco, alternati -->
+    <section class="py-16 md:py-24">
+      <ul class="shell space-y-16 md:space-y-24">
+        {
+          services.map((s, i) => {
+            const shot = pick(shotFor[i]!);
+            return (
+              <li
+                class:list={[
+                  'grid items-center gap-8 md:gap-14 lg:grid-cols-2',
+                  i % 2 === 1 && 'lg:[&>figure]:order-first',
+                ]}
+              >
+                <div>
+                  <div class="reveal flex items-center gap-4">
+                    <div class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand/10">
+                      {/* icona ORIGINALE del sito */}
+                      <Image
+                        src={s.icon}
+                        alt=""
+                        widths={[64, 128]}
+                        sizes="36px"
+                        class="h-9 w-auto"
+                        loading="lazy"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p class="eyebrow">0{i + 1}</p>
+                  </div>
+
+                  <h2 class="h2-section reveal mt-5 !text-[clamp(1.5rem,3.2vw,2rem)]">{s.title}</h2>
+
+                  {/* TODO CLIENTE: testo [PROPOSTO]. Sul sito attuale le card
+                      sono solo icona + titolo: nessuna descrizione esiste.
+                      Da riscrivere con le parole del cliente. */}
+                  <p class="reveal mt-4 max-w-md text-ink/80">{s.kicker}</p>
+
+                  <p class="caption-it reveal mt-6 max-w-md">
+                    Raccontaci cosa hai in mente: ne parliamo insieme e ti diciamo come possiamo
+                    seguirti.
+                  </p>
+
+                  <div class="reveal mt-8">
+                    <a href="/contatti" class="btn-pill btn-accent">
+                      Chiedi informazioni
+                    </a>
+                  </div>
+                </div>
+
+                <figure class="reveal">
+                  <div class="overflow-hidden rounded-md">
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      widths={[480, 720, 1024]}
+                      sizes="(min-width: 1024px) 46vw, 92vw"
+                      class="aspect-[4/3] w-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                  <figcaption class="caption-it mt-3">{shot.caption}</figcaption>
+                </figure>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    {
+      /*
+        TODO CLIENTE — FAQ: assenti sul sito attuale. Se il cliente fornisce
+        domande e risposte reali, questa è la pagina dove inserirle, con
+        JSON-LD FAQPage. Non ne inventiamo.
+      */
+    }
+
+    <Bridge />
+  </main>
+
+  <Footer />
+</Base>

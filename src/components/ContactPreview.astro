@@ -1,0 +1,54 @@
+---
+import { site } from '../data/site';
+---
+
+<!-- Anteprima contatti sulla landing: testo REALE + rimando alla pagina col form -->
+<section id="contact" class="py-20 md:py-28">
+  <div class="shell grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-end lg:gap-20">
+    <div>
+      <p class="eyebrow reveal">Contatti</p>
+      <h2 class="h2-section reveal mt-4">Raccontami</h2>
+      <p class="reveal mt-6 max-w-lg text-ink/85">
+        Scrivimi della vostra <strong class="font-normal text-brand-deep">storia</strong>, i vostri
+        sogni, i vostri desideri; per una giornata piena di
+        <strong class="font-normal text-brand-deep">emozioni indimenticabili</strong>.
+      </p>
+      <div class="reveal mt-9 flex flex-wrap gap-3">
+        <a href="/contatti" class="btn-pill btn-accent">Scrivici</a>
+        <a href={`tel:${site.phoneE164}`} class="btn-pill btn-ghost" data-track="tel">Chiamami!</a>
+      </div>
+    </div>
+
+    <dl class="reveal grid gap-5 border-t hairline pt-8 sm:grid-cols-3 lg:grid-cols-1 lg:border-t-0 lg:pt-0">
+      <div>
+        <dt class="eyebrow">Email</dt>
+        <dd class="mt-1 text-sm">
+          <a href={`mailto:${site.email}`} class="break-all underline-offset-4 hover:underline"
+            >{site.email}</a
+          >
+        </dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Telefono</dt>
+        <dd class="mt-1 text-sm">
+          <a href={`tel:${site.phoneE164}`} class="underline-offset-4 hover:underline" data-track="tel"
+            >{site.phoneDisplay}</a
+          >
+        </dd>
+      </div>
+      <div>
+        <dt class="eyebrow">Sede</dt>
+        <dd class="mt-1 text-sm">
+          <a
+            href={site.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline-offset-4 hover:underline"
+          >
+            {site.address.street}, {site.address.city}
+          </a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>

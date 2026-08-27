@@ -1,0 +1,190 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/LOGO.png';
+import { site, nav } from '../data/site';
+import Social from './Social.astro';
+
+interface Props {
+  /** true sulla landing: la navbar parte trasparente sopra l'hero */
+  overlay?: boolean;
+}
+const { overlay = true } = Astro.props;
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const onLanding = current === '/';
+
+/** Sulla landing le ancore restano ancore, così Lenis fa lo scroll morbido
+ *  senza ricaricare; dalle altre pagine diventano link alla home + ancora. */
+const linkFor = (item: (typeof nav)[number]) =>
+  onLanding && 'anchor' in item ? item.anchor : item.href;
+---
+
+<header
+  id="mainNav"
+  class:list={['fixed top-0 right-0 left-0 z-50 transition-colors duration-200', !overlay && 'is-solid']}
+  data-nav
+>
+  <div class="shell flex h-[4.5rem] items-center gap-4">
+    <a href="/" class="shrink-0" aria-label={`${site.name} — home`}>
+      <!-- LOGO.png ORIGINALE del sito (bianco su trasparente) -->
+      <Image
+        src={logo}
+        alt={site.name}
+        widths={[178, 356]}
+        sizes="134px"
+        class="h-9 w-auto md:h-10"
+        loading="eager"
+      />
+    </a>
+
+    <nav class="ml-auto hidden items-center gap-7 lg:flex" aria-label="Principale">
+      {
+        nav.map((item) => (
+          <a
+            href={linkFor(item)}
+            aria-current={current === item.href ? 'page' : undefined}
+            class:list={[
+              'font-ui text-[0.78rem] font-bold tracking-[0.12em] uppercase transition-colors duration-200 hover:text-brand-soft',
+              current === item.href ? 'is-active' : 'text-white/85',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-3 lg:ml-6">
+      <Social class="hidden text-white/85 sm:flex" />
+
+      <a
+        href={`tel:${site.phoneE164}`}
+        class="grid h-10 w-10 place-items-center rounded-full border border-white/40 text-white transition-colors duration-200 hover:border-white hover:bg-white/10 lg:h-11 lg:w-11"
+        aria-label={`Chiama ${site.phoneDisplay}`}
+        data-track="tel"
+      >
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path
+            d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58z"
+          ></path>
+        </svg>
+      </a>
+
+      <a href="/contatti" class="btn-pill btn-accent hidden !px-6 !py-3 !text-[0.72rem] md:inline-flex" data-cta>
+        Raccontaci il tuo matrimonio
+      </a>
+
+      <button
+        type="button"
+        class="grid h-10 w-10 place-items-center text-white lg:hidden"
+        aria-label="Apri il menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span
+          class="relative block h-[2px] w-6 bg-current before:absolute before:-top-2 before:block before:h-[2px] before:w-6 before:bg-current after:absolute after:top-2 after:block after:h-[2px] after:w-6 after:bg-current"
+        ></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  <div id="mobile-menu" class="hidden border-t border-white/15 bg-brand lg:!hidden" data-menu>
+    <nav class="shell flex flex-col py-3" aria-label="Menu mobile">
+      {
+        nav.map((item) => (
+          <a
+            href={linkFor(item)}
+            aria-current={current === item.href ? 'page' : undefined}
+            class="font-ui border-b border-black/10 py-3 text-sm font-bold tracking-[0.1em] uppercase last:border-0"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a href="/contatti" class="btn-pill mt-4 bg-white text-brand-deep">Raccontaci il tuo matrimonio</a>
+      <Social class="mt-4 justify-center" />
+    </nav>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  // Navbar trasparente sull'hero, piena in accento allo scroll
+  // (comportamento REALE: #mainNav.navbar-shrink { background-color: #CE9358 })
+  const setShrink = () => nav?.classList.toggle('is-shrink', window.scrollY > 40);
+  setShrink();
+  window.addEventListener('scroll', setShrink, { passive: true });
+
+  toggle?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('hidden') === false;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
+  });
+
+  menu?.querySelectorAll('a').forEach((a) =>
+    a.addEventListener('click', () => {
+      menu.classList.add('hidden');
+      toggle?.setAttribute('aria-expanded', 'false');
+    }),
+  );
+</script>
+
+<style>
+  #mainNav {
+    background-color: transparent;
+  }
+  #mainNav.is-shrink,
+  #mainNav.is-solid {
+    /* REALE: #mainNav.navbar-shrink background #CE9358 + shadow */
+    background-color: var(--color-brand);
+    box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
+  }
+  /* REALE: .nav-link.active { color: #FFCB9C } — vale sopra la foto dell'hero,
+     dove il fondo è scuro. */
+  .is-active {
+    color: var(--color-brand-soft);
+  }
+
+  /* Sulla barra dorata il bianco darebbe 2,65:1: sotto il minimo AA. Si passa
+     all'ink, che dà 5,83:1 — ed è quello che fa già il CSS originale
+     (#mainNav.navbar-shrink .navbar-brand { color: #212529 }). */
+  #mainNav.is-shrink :is(nav a, [data-menu] a),
+  #mainNav.is-solid :is(nav a, [data-menu] a) {
+    color: var(--color-ink);
+  }
+  /* niente bianco nemmeno in hover: si segnala con la sottolineatura */
+  #mainNav.is-shrink :is(nav a, [data-menu] a):hover,
+  #mainNav.is-solid :is(nav a, [data-menu] a):hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+  #mainNav.is-shrink .is-active,
+  #mainNav.is-solid .is-active {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+  #mainNav.is-shrink :is([data-track='tel'], [data-menu-toggle]),
+  #mainNav.is-solid :is([data-track='tel'], [data-menu-toggle]) {
+    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+  #mainNav.is-shrink [data-cta],
+  #mainNav.is-solid [data-cta] {
+    background-color: #fff;
+    color: var(--color-ink);
+  }
+  #mainNav.is-shrink [data-cta]:hover,
+  #mainNav.is-solid [data-cta]:hover {
+    background-color: var(--color-ink);
+    color: #fff;
+  }
+</style>

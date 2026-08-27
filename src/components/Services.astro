@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import { services } from '../data/services';
+
+interface Props {
+  /** true sulla landing: titolo di sezione + link alla pagina di dettaglio */
+  preview?: boolean;
+  class?: string;
+}
+const { preview = false, class: className = '' } = Astro.props;
+---
+
+<section id="services" class:list={['py-20 md:py-28', className]}>
+  <div class="shell">
+    {
+      preview && (
+        <div class="max-w-2xl">
+          <p class="eyebrow reveal">Per te</p>
+          {/* [PROPOSTO] H2 — sul sito attuale il titolo è solo "PER TE" */}
+          <h2 class="h2-section reveal mt-4">Cosa facciamo per il tuo giorno</h2>
+        </div>
+      )
+    }
+
+    <ul
+      class:list={['grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4', preview ? 'mt-14' : '']}
+      data-stagger
+    >
+      {
+        services.map((s) => (
+          <li class="reveal group">
+            <div class="grid h-16 w-16 place-items-center rounded-full bg-brand/10 transition-transform duration-200 group-hover:-translate-y-1">
+              {/* icona ORIGINALE 1ICO–4ICO.png del sito */}
+              <Image
+                src={s.icon}
+                alt=""
+                widths={[64, 128]}
+                sizes="40px"
+                class="h-10 w-auto"
+                loading="lazy"
+                aria-hidden="true"
+              />
+            </div>
+            <h3 class="h-card mt-6">{s.title}</h3>
+            {/* TODO CLIENTE: kicker [PROPOSTO], non presente sul sito attuale */}
+            <p class="caption-it mt-2 !text-ink/60">{s.kicker}</p>
+            <span class="mt-5 block h-px w-10 bg-brand" aria-hidden="true" />
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      preview && (
+        <div class="reveal mt-14">
+          <a href="/per-te" class="btn-pill btn-accent">
+            Scopri cosa facciamo
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>

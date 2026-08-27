@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import PageHero from '../components/PageHero.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Gallery from '../components/Gallery.astro';
+import Bridge from '../components/Bridge.astro';
+import Footer from '../components/Footer.astro';
+import { gallery } from '../data/gallery';
+import cover from '../assets/portfolio/23.jpg';
+---
+
+<Base
+  title="Portfolio — I matrimoni di Promessa Wedding Planner"
+  description={`${gallery.length} scatti dai matrimoni seguiti da Promessa: cerimonie in riva al mare, ricevimenti in villa e nozze a bordo, tra Pescara e l'Abruzzo.`}
+  path="/portfolio"
+>
+  <Nav />
+
+  <main id="main">
+    <PageHero
+      eyebrow="Portfolio"
+      title="I nostri matrimoni"
+      kicker={`${gallery.length} scatti dai matrimoni seguiti da Promessa.`}
+      image={cover}
+      imageAlt="Sposi abbracciati sul ponte di un veliero con lo strascico disteso e la costa sullo sfondo"
+    />
+
+    <Breadcrumb label="Portfolio" path="/portfolio" />
+
+    {/* galleria completa: tutti gli scatti, ognuno con alt unico */}
+    <Gallery />
+
+    <Bridge />
+  </main>
+
+  <Footer />
+</Base>

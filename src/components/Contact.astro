@@ -1,0 +1,198 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="contact" class="py-20 md:py-28 lg:py-32">
+  <div class="shell grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+    <div>
+      <!-- il titolo "Raccontami" è già l'H1 della PageHero: qui non si ripete -->
+      <p class="reveal max-w-md text-lg text-ink/85">
+        Scrivimi della vostra <strong class="font-normal text-brand-deep">storia</strong>, i vostri
+        sogni, i vostri desideri; per una giornata piena di
+        <strong class="font-normal text-brand-deep">emozioni indimenticabili</strong>.
+      </p>
+
+      <dl class="reveal mt-10 space-y-5 border-t hairline pt-8">
+        <div>
+          <dt class="eyebrow">Email</dt>
+          <dd class="mt-1">
+            <a href={`mailto:${site.email}`} class="underline-offset-4 hover:underline"
+              >{site.email}</a
+            >
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Telefono</dt>
+          <dd class="mt-1">
+            <a
+              href={`tel:${site.phoneE164}`}
+              class="underline-offset-4 hover:underline"
+              data-track="tel">{site.phoneDisplay}</a
+            >
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Sede</dt>
+          <dd class="mt-1">
+            <a
+              href={site.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline-offset-4 hover:underline"
+            >
+              {site.address.street}, {site.address.postalCode}
+              {site.address.city} ({site.address.province})
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="reveal rounded-md bg-surface p-6 md:p-9">
+      <!--
+        TODO CLIENTE — endpoint del form.
+        Il sito attuale punta a `contact.php` (leftover Start Bootstrap) e la
+        destinazione dei lead non è mai stata verificata. Finché non arriva un
+        endpoint reale il submit apre il client di posta verso l'indirizzo reale
+        della titolare: nessun lead va perso e nessun dato passa da terze parti.
+        Per attivare un endpoint: valorizzare `formEndpoint` in src/data/site.ts.
+      -->
+      <form
+        id="contactForm"
+        method="post"
+        action={site.formEndpoint || undefined}
+        novalidate
+        data-fallback-email={site.email}
+      >
+        <div class="grid gap-5">
+          <div>
+            <label for="name" class="eyebrow !text-ink/60">Nome e Cognome</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              class="mt-2 w-full rounded-sm border hairline bg-white px-4 py-3 outline-none focus:border-brand"
+            />
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="email" class="eyebrow !text-ink/60">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                class="mt-2 w-full rounded-sm border hairline bg-white px-4 py-3 outline-none focus:border-brand"
+              />
+            </div>
+            <div>
+              <label for="phone" class="eyebrow !text-ink/60">Telefono</label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                required
+                class="mt-2 w-full rounded-sm border hairline bg-white px-4 py-3 outline-none focus:border-brand"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="message" class="eyebrow !text-ink/60">Messaggio</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="6"
+              required
+              class="mt-2 w-full resize-y rounded-sm border hairline bg-white px-4 py-3 outline-none focus:border-brand"
+            ></textarea>
+          </div>
+
+          <!-- honeypot anti-spam, invisibile agli utenti -->
+          <div class="absolute -left-[9999px]" aria-hidden="true">
+            <label for="website">Non compilare</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <label class="flex items-start gap-3 text-sm">
+            <input
+              id="privacy"
+              name="privacy"
+              type="checkbox"
+              required
+              class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand)]"
+            />
+            <span class="text-ink/75">
+              Ho letto e accetto la <a
+                href="/privacy"
+                class="text-brand-deep underline underline-offset-4">privacy policy</a
+              > e acconsento al trattamento dei miei dati per essere ricontattato.
+            </span>
+          </label>
+
+          <button type="submit" class="btn-pill btn-accent w-full">Invia messaggio</button>
+
+          <p
+            id="formFeedback"
+            role="status"
+            aria-live="polite"
+            class="hidden text-sm text-ink/75"
+          >
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contactForm');
+  const feedback = document.querySelector<HTMLElement>('#formFeedback');
+
+  const say = (msg: string) => {
+    if (!feedback) return;
+    feedback.textContent = msg;
+    feedback.classList.remove('hidden');
+  };
+
+  form?.addEventListener('submit', async (e) => {
+    // honeypot: se è compilato, è un bot
+    if ((form.elements.namedItem('website') as HTMLInputElement)?.value) {
+      e.preventDefault();
+      return;
+    }
+
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      form.reportValidity();
+      return;
+    }
+
+    // evento di conversione — inviato solo se il consenso analytics è attivo
+    window.gtag?.('event', 'generate_lead', { form_id: 'contactForm' });
+
+    if (form.action) return; // endpoint reale configurato: submit normale
+
+    // Fallback mailto finché il cliente non fornisce l'endpoint
+    e.preventDefault();
+    const data = new FormData(form);
+    const body = [
+      `Nome e Cognome: ${data.get('name')}`,
+      `Email: ${data.get('email')}`,
+      `Telefono: ${data.get('phone')}`,
+      '',
+      String(data.get('message') ?? ''),
+    ].join('\n');
+
+    const to = form.dataset.fallbackEmail!;
+    window.location.href =
+      `mailto:${to}?subject=${encodeURIComponent('Richiesta dal sito — ' + data.get('name'))}` +
+      `&body=${encodeURIComponent(body)}`;
+    say('Si apre il tuo programma di posta con il messaggio già pronto: premi invia per farcelo arrivare.');
+  });
+</script>

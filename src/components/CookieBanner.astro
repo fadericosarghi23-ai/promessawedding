@@ -1,0 +1,109 @@
+---
+import { site } from '../data/site';
+---
+
+<!--
+  CMP leggera con Consent Mode v2. Default: TUTTO NEGATO (vedi Base.astro).
+  GA4 e Meta Pixel si caricano SOLO dopo "Accetta".
+  Geometria presa dal cookie popup REALE del sito: radius 6px, bottone 5px,
+  bottone in accento #CE9358.
+  TODO CLIENTE: il cliente ha già iubenda (siteId 2878784, cookiePolicyId
+  57201086) — se preferisce, si ripristina quella al posto di questo banner.
+-->
+<div
+  id="cookiebar"
+  class="fixed inset-x-3 bottom-3 z-[90] hidden max-w-xl rounded-md bg-surface-alt p-5 text-sm shadow-[0_0_2em_rgba(5,0,31,0.15)] sm:left-1/2 sm:inset-x-auto sm:-translate-x-1/2"
+  role="dialog"
+  aria-live="polite"
+  aria-label="Preferenze cookie"
+>
+  <p class="text-ink/80">
+    Usiamo cookie tecnici, necessari al funzionamento del sito, e — solo con il tuo consenso —
+    cookie di misurazione per capire come viene usato. Nessun dato viene raccolto prima della tua
+    scelta. Dettagli nella <a href="/privacy" class="text-brand-deep underline underline-offset-4"
+      >privacy policy</a
+    >.
+  </p>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button
+      type="button"
+      class="font-ui rounded-sm bg-brand px-5 py-2.5 text-sm font-bold text-ink transition-colors duration-200 hover:bg-brand-deep hover:text-white"
+      data-cookie="accept">Accetta</button
+    >
+    <button
+      type="button"
+      class="font-ui rounded-sm border hairline px-5 py-2.5 text-sm font-bold transition-colors duration-200 hover:bg-white"
+      data-cookie="reject">Rifiuta</button
+    >
+  </div>
+</div>
+
+<script is:inline define:vars={{ ga4Id: site.ga4Id, pixelId: site.metaPixelId }}>
+  (function () {
+    var KEY = 'promessa-consent';
+    var bar = document.getElementById('cookiebar');
+
+    function loadTrackers() {
+      // TODO CLIENTE: attivo solo quando l'ID reale sostituisce il placeholder
+      if (ga4Id && ga4Id.indexOf('{{') === -1) {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga4Id;
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', ga4Id);
+      }
+      if (pixelId && pixelId.indexOf('{{') === -1) {
+        /* eslint-disable */
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+          t = b.createElement(e); t.async = !0;
+          t.src = v; s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', pixelId);
+        fbq('track', 'PageView');
+      }
+    }
+
+    function apply(granted) {
+      gtag('consent', 'update', {
+        ad_storage: granted ? 'granted' : 'denied',
+        ad_user_data: granted ? 'granted' : 'denied',
+        ad_personalization: granted ? 'granted' : 'denied',
+        analytics_storage: granted ? 'granted' : 'denied',
+      });
+      if (granted) loadTrackers();
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+
+    if (saved === 'granted') apply(true);
+    else if (saved === 'denied') apply(false);
+    else if (bar) bar.classList.remove('hidden');
+
+    function choose(granted) {
+      try { localStorage.setItem(KEY, granted ? 'granted' : 'denied'); } catch (e) {}
+      apply(granted);
+      if (bar) bar.classList.add('hidden');
+    }
+
+    var acc = document.querySelector('[data-cookie="accept"]');
+    var rej = document.querySelector('[data-cookie="reject"]');
+    if (acc) acc.addEventListener('click', function () { choose(true); });
+    if (rej) rej.addEventListener('click', function () { choose(false); });
+
+    // evento di conversione: click-to-call (rispetta il consenso)
+    document.querySelectorAll('[data-track="tel"]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        gtag('event', 'click_to_call', { phone: el.getAttribute('href') });
+      });
+    });
+  })();
+</script>

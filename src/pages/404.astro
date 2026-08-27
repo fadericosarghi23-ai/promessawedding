@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base
+  title="Pagina non trovata — Promessa Wedding Planner"
+  description="La pagina cercata non esiste. Torna alla home di Promessa Wedding Planner."
+  path="/404"
+  noindex
+>
+  <Nav overlay={false} />
+  <main id="main" class="bg-surface">
+    <div class="shell flex min-h-[70svh] max-w-2xl flex-col justify-center py-32 text-center">
+      <p class="eyebrow">Errore 404</p>
+      <h1 class="h2-section mt-4">Questa pagina non esiste</h1>
+      <p class="mt-5 text-ink/75">
+        Il link potrebbe essere vecchio o sbagliato. Torna alla home o scrivici: rispondiamo sempre.
+      </p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn-pill btn-accent">Torna alla home</a>
+        <a href="/contatti" class="btn-pill btn-ghost">Scrivici</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>

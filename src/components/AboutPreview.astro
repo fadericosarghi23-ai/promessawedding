@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portfolio/5.jpg';
+---
+
+<!-- Anteprima di "Chi siamo": primo capoverso del testo REALE, il resto su /chi-siamo -->
+<section id="chi-siamo-preview" class="bg-surface py-20 md:py-28">
+  <div class="shell grid items-center gap-12 lg:grid-cols-[1fr_0.85fr] lg:gap-20">
+    <div>
+      <!-- [PROPOSTO] eyebrow — da far validare -->
+      <p class="eyebrow reveal">La tua wedding planner</p>
+      <h2 class="h2-section reveal mt-4">Chi siamo</h2>
+
+      <p class="reveal mt-7 text-ink/85">
+        Pianificare un matrimonio richiede molta energia, tempo e conoscenza: tanti sono i giri da
+        fare e tante location da vedere; il catering, la scelta dell&rsquo;abito da sposa, la
+        musica, il fotografo, gli allestimenti e gli addobbi floreali. Prima che tutto questo
+        diventi uno stress ingestibile scegliere un&rsquo;agenzia di wedding Planner che lavorerà in
+        esclusiva per il tuo matrimonio è la soluzione migliore.
+      </p>
+
+      <div class="reveal mt-9">
+        <a href="/chi-siamo" class="btn-pill btn-accent">Conosci Marina</a>
+      </div>
+    </div>
+
+    <figure class="reveal">
+      <div class="overflow-hidden rounded-md">
+        <Image
+          src={portrait}
+          alt="Marina, titolare di Promessa, sistema una struttura sospesa di verde sopra la tavola del ricevimento"
+          widths={[480, 720, 1024]}
+          sizes="(min-width: 1024px) 40vw, 92vw"
+          class="h-full w-full object-cover"
+          loading="lazy"
+        />
+      </div>
+      <figcaption class="caption-it mt-3">Marina al lavoro, prima del ricevimento.</figcaption>
+    </figure>
+  </div>
+</section>
