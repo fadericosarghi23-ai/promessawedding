@@ -22,6 +22,7 @@ Il campionamento dei PNG è stato fatto con un decoder PNG scritto in Node (`pro
 |---|---|---|---|
 | `--brand-primary` | `#CE9358` | **REALE** | `--bs-body-color: #CE9358`; `#mainNav { background-color: #ce9358 }`; `#mainNav.navbar-shrink`; bottone cookie `#CE9358`; config iubenda `backgroundColor` / `brandBackgroundColor: "#CE9358"`; icone servizi campionate `#cf9459` |
 | `--brand-soft` | `#FFCB9C` | **REALE** | `#mainNav .nav-link.active { color: #FFCB9C }` (nel CSS del cliente è commentato `/* martina */`) |
+| `--brand-deep` | `#90673E` | **DERIVATO** | L'accento reale con la luminosità portata al 70 %, stessa tinta. Serve **solo quando l'accento porta testo su fondo chiaro**: `#CE9358` su bianco dà 2,65:1, sotto il minimo AA di 4,5:1; questo dà 5,01:1. Su riempimenti, bordi e icone resta l'oro pieno. |
 | `--bg` | `#FFFFFF` | **REALE** | `--bs-body-bg: #fff`; `sfondo2.png` / `sfondo4.png` dominante bianco |
 | `--surface` | `#F8F2F1` | **REALE** | seconda dominante campionata da `sfondo4.png` (9 498 px) — off-white caldo |
 | `--surface-alt` | `#E5E6E7` | **REALE** | `#cookiepopup { background-color: #e5e6e7 }` |
@@ -115,3 +116,24 @@ Il sito attuale è una **one-page ad ancore**. Su richiesta il rebuild adotta la
 | `/privacy` | bozza informativa | `TODO` da validare |
 
 Le ancore `#about · #services · #portfolio · #contact` del sito attuale restano **coperte dai rispettivi percorsi** (`/chi-siamo`, `/per-te`, `/portfolio`, `/contatti`): se il dominio riceve traffico su quelle ancore, valutare con il cliente dei redirect.
+
+---
+
+## Contrasto (WCAG 2.1, livello AA = 4,5:1 per il testo normale)
+
+Il difetto più serio del sito attuale era nella palette stessa: `--bs-body-color: #CE9358` metteva **tutto il testo corrente in oro su bianco**, a 2,65:1. L'oro resta il colore del brand, ma smette di essere il colore con cui si legge.
+
+| Combinazione | Rapporto | Esito |
+|---|---:|---|
+| Oro `#CE9358` su bianco — **era il testo corrente** | 2,65 : 1 | ❌ sotto AA |
+| Bianco su oro `#CE9358` — **erano i pulsanti** | 2,65 : 1 | ❌ sotto AA |
+| Ink `#212529` su bianco — testo di oggi | 15,43 : 1 | ✅ AAA |
+| Ink `#212529` su oro `#CE9358` — CTA di oggi | 5,83 : 1 | ✅ AA |
+| Oro profondo `#90673E` su bianco — occhielli, link | 5,01 : 1 | ✅ AA |
+| Oro profondo `#90673E` su surface `#F8F2F1` | 4,52 : 1 | ✅ AA |
+| Bianco su oro profondo `#90673E` — CTA in hover | 5,01 : 1 | ✅ AA |
+| Bianco su footer `#272E22` | 14,00 : 1 | ✅ AAA |
+| Grigio `.gr` `#A8A8A8` su footer `#272E22` | 5,89 : 1 | ✅ AA |
+| `#FFCB9C` su footer `#272E22` | 9,52 : 1 | ✅ AAA |
+
+Sul pulsante il **fondo resta l'oro reale**: cambia solo il colore della scritta. È la stessa scelta che l'autore aveva già fatto nel suo CSS — `#mainNav.navbar-shrink .navbar-brand { color: #212529 }`, testo scuro sulla barra dorata. Tutte le combinazioni di testo del sito rigenerato superano AA.
